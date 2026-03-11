@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RK Rarie · YouTuber</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Firebase SDK (for comments) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <style>
+    /* === ALL EXISTING STYLES (keep them exactly) === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    :root {
+      --primary: #ff0000;
+      --primary-dark: #cc0000;
+      --dark: #1f1f1f;
+      --gray: #6c757d;
+      --light: #f8f9fa;
+      --white: #ffffff;
+      --shadow: 0 8px 20px rgba(0,0,0,0.05), 0 2px 6px rgba(0,0,0,0.03);
+      --border-radius: 16px;
+    }
+
+    body {
+      background-color: #fafafa;
+      color: #2d2d2d;
+      line-height: 1.6;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .navbar {
+      background-color: var(--white);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(6px);
+      background-color: rgba(255,255,255,0.85);
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo a {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--primary), #b00000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      position: relative;
+      color: var(--dark);
+      transition: 0.2s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 0;
+      height: 2.5px;
+      background: var(--primary);
+      transition: 0.25s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-weight: 600;
+      transition: 0.2s;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 0, 0, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+      transform: scale(1.02);
+      box-shadow: 0 8px 18px rgba(255, 0, 0, 0.35);
+    }
+
+    /* New style for subscribed state */
+    .btn-subscribed {
+      background-color: var(--gray);
+      color: white;
+      box-shadow: none;
+    }
+    .btn-subscribed:hover {
+      background-color: #5a6268;
+      transform: scale(1.02);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 0.9rem;
+    }
+
+    .btn-danger {
+      background-color: transparent;
+      border: 2px solid var(--gray);
+      color: var(--gray);
+      padding: 6px 12px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--gray);
+      color: white;
+    }
+
+    .hero {
+      padding: 60px 0 40px;
+    }
+
+    .hero-grid {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .hero-content {
+      flex: 1 1 400px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background-color: rgba(255,0,0,0.1);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+    }
+
+    .hero-content h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      background: linear-gradient(145deg, #222, #444);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-highlight {
+      color: var(--primary);
+      background: none;
+      -webkit-text-fill-color: var(--primary);
+    }
+
+    .hero-content p {
+      font-size: 1.2rem;
+      color: #4f4f4f;
+      margin-bottom: 28px;
+      max-width: 500px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin: 30px 0;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .stat-label {
+      color: var(--gray);
+      font-size: 0.95rem;
+    }
+
+    .hero-image {
+      flex: 1 1 300px;
+      text-align: center;
+    }
+
+    .profile-pic {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: var(--shadow);
+      border: 6px solid white;
+    }
+
+    .section-heading {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 40px;
+      position: relative;
+      display: inline-block;
+    }
+    .section-heading:after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 70px;
+      height: 4px;
+      background: var(--primary);
+      border-radius: 4px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 30px;
+      margin: 40px 0;
+    }
+
+    .video-card {
+      background: white;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: 0.25s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .video-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 30px rgba(0,0,0,0.08);
+    }
+
+    .video-thumb {
+      width: 100%;
+      height: 180px;
+      background-color: #e0e0e0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .play-overlay {
+      position: absolute;
+      background: rgba(255,0,0,0.8);
+      color: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      opacity: 0;
+      transition: 0.2s;
+    }
+
+    .video-card:hover .play-overlay {
+      opacity: 1;
+    }
+
+    .video-info {
+      padding: 18px 16px 20px;
+    }
+
+    .video-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .video-meta {
+      display: flex;
+      gap: 16px;
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin: 8px 0;
+    }
+
+    .video-meta i {
+      margin-right: 5px;
+      color: var(--primary);
+    }
+
+    /* Like button styles */
+    .video-like {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.95rem;
+    }
+    .like-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--gray);
+      transition: 0.2s;
+      padding: 0 5px;
+    }
+    .like-btn.liked {
+      color: var(--primary);
+    }
+    .like-btn:hover {
+      transform: scale(1.1);
+    }
+    .like-count {
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .about-section {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 48px;
+      margin: 60px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .about-flex {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .about-text {
+      flex: 2 1 300px;
+    }
+
+    .about-text h3 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+
+    .about-text p {
+      margin-bottom: 20px;
+      color: #3d3d3d;
+    }
+
+    .about-signature {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .about-stats-mini {
+      display: flex;
+      gap: 30px;
+      margin-top: 25px;
+    }
+
+    .about-image {
+      flex: 1 1 200px;
+      text-align: center;
+    }
+
+    .about-image img {
+      width: 220px;
+      height: 220px;
+      border-radius: 30% 70% 70% 30% / 30% 55% 45% 70%;
+      object-fit: cover;
+      box-shadow: var(--shadow);
+    }
+
+    /* Music player section */
+    .music-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 25px;
+      margin: 40px 0;
+    }
+    .music-card {
+      background: white;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: 0.2s;
+      cursor: pointer;
+      text-align: center;
+      padding-bottom: 15px;
+    }
+    .music-card:hover {
+      transform: translateY(-5px);
+    }
+    .music-thumb {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+    .music-title {
+      font-weight: 700;
+      margin: 12px 0 5px;
+      font-size: 1.1rem;
+    }
+    .music-artist {
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    .music-play {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .music-play:hover {
+      background: var(--primary-dark);
+    }
+
+    .collab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 30px;
+      margin: 40px 0;
+    }
+
+    .collab-card {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 24px 16px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: 0.2s;
+    }
+
+    .collab-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .collab-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 16px;
+      border: 3px solid var(--primary);
+    }
+
+    .collab-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .collab-channel {
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .collab-link {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .collab-link:hover {
+      background: var(--primary-dark);
+      transform: scale(1.02);
+    }
+
+    .events-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .add-event-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .add-event-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .event-form {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 24px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .event-form.visible {
+      display: block;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 15px;
+      align-items: end;
+    }
+
+    .form-group {
+      margin-bottom: 0;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--dark);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      font-family: inherit;
+    }
+
+    .submit-event {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      height: 42px;
+      white-space: nowrap;
+    }
+
+    .events-list {
+      margin: 20px 0;
+    }
+
+    .event-item {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .event-date {
+      background: var(--primary);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-weight: 600;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .event-details {
+      flex: 2;
+      padding: 0 20px;
+    }
+
+    .event-details h4 {
+      font-size: 1.3rem;
+      margin-bottom: 5px;
+    }
+
+    .event-details p {
+      color: var(--gray);
+    }
+
+    .event-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .delete-event {
+      background: transparent;
+      border: 2px solid #dc3545;
+      color: #dc3545;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .delete-event:hover {
+      background: #dc3545;
+      color: white;
+    }
+
+    .announcement-section {
+      background: #fff3cd;
+      border-left: 6px solid #ffc107;
+      border-radius: var(--border-radius);
+      padding: 24px;
+      margin: 40px 0 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .announcement-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .announcement-header h3 {
+      font-size: 1.5rem;
+      color: #856404;
+    }
+
+    .announcement-content {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+    }
+
+    .announcement-edit {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .announcement-edit textarea {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    .social-section {
+      text-align: center;
+      padding: 40px 0 60px;
+    }
+
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin: 30px 0 20px;
+    }
+
+    .social-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 50%;
+      font-size: 2rem;
+      color: var(--primary);
+      box-shadow: var(--shadow);
+      transition: 0.2s;
+    }
+
+    .social-icon:hover {
+      background: var(--primary);
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .contact-email {
+      background: white;
+      padding: 12px 30px;
+      border-radius: 60px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      font-size: 1.2rem;
+      margin-top: 20px;
+    }
+
+    .contact-email i {
+      color: var(--primary);
+    }
+
+    footer {
+      background: #1a1a1a;
+      color: #aaa;
+      padding: 32px 0;
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: #ccc;
+      margin: 0 12px;
+      transition: 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    @media (max-width: 700px) {
+      .nav-container {
+        flex-direction: column;
+        gap: 15px;
+      }
+      .hero-content h1 {
+        font-size: 2.4rem;
+      }
+      .profile-pic {
+        width: 250px;
+        height: 250px;
+      }
+      .hero-stats {
+        justify-content: center;
+      }
+      .about-section {
+        padding: 30px;
+      }
+      .event-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+      }
+      .event-details {
+        padding: 10px 0;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .comment-section {
+      margin: 60px 0 40px;
+    }
+
+    .comment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 30px;
+    }
+
+    .comment-form-card,
+    .comment-list-card {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--dark);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      transition: 0.2s;
+      background: #fafafa;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+    }
+
+    .storage-note {
+      margin-top: 15px;
+      font-size: 0.85rem;
+      color: var(--gray);
+      background: #f5f5f5;
+      padding: 8px 12px;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .comment-list {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .comment-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .comment-list::-webkit-scrollbar-track {
+      background: #f0f0f0;
+      border-radius: 10px;
+    }
+    .comment-list::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 10px;
+    }
+
+    .comment-item {
+      background: #f9f9f9;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .comment-name {
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .comment-date {
+      color: var(--gray);
+      font-size: 0.8rem;
+    }
+
+    .comment-text {
+      color: #2d2d2d;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .comment-placeholder {
+      text-align: center;
+      color: var(--gray);
+      padding: 30px 0;
+      font-style: italic;
+    }
+
+    #clearCommentsBtn {
+      border: 1px solid var(--gray);
+      color: var(--gray);
+      background: white;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #clearCommentsBtn:hover {
+      background: var(--gray);
+      color: white;
+      border-color: var(--gray);
+    }
+
+    @media (max-width: 700px) {
+      .comment-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Video Modal */
+    .video-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .video-modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      position: relative;
+      width: 90%;
+      max-width: 900px;
+      background: var(--dark);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: var(--primary);
+      color: white;
+    }
+
+    .modal-header h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .close-modal {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: 0.2s;
+    }
+
+    .close-modal:hover {
+      opacity: 0.7;
+    }
+
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="logo"><a href="#">RK Rarie</a></div>
+      <nav class="nav-links">
+        <a href="#">Home</a>
+        <a href="#">Videos</a>
+        <a href="#collaborators">Collaborators</a>
+        <a href="#events">Events</a>
+        <a href="#">Contact</a>
+      </nav>
+      <!-- Subscribe button now dynamic with localStorage simulation (YouTube API would require OAuth) -->
+      <a id="subscribeBtn" href="https://www.youtube.com/@RkRarie" class="btn btn-primary" style="padding: 8px 22px;" target="_blank" role="button"><i class="fab fa-youtube" style="margin-right: 8px;"></i>Subscribe</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- hero section (unchanged) -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <span class="hero-badge"><i class="fas fa-check-circle"></i> Official channel</span>
+          <h1>Hey, I'm <span class="hero-highlight">RK Rarie</span><br>Content creator & artist</h1>
+          <p>Sharing honest music, cinematic vlogs, and creative journeys. 500+ subscribers can't be wrong.</p>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <span class="stat-number">544</span>
+              <span class="stat-label">subscribers</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">12</span>
+              <span class="stat-label">videos</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">8K</span>
+              <span class="stat-label">total views</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <a href="https://www.youtube.com/@RkRarie" class="btn btn-primary" target="_blank"><i class="fab fa-youtube"></i> Watch latest</a>
+            <a href="#collaborators" class="btn btn-outline"><i class="fas fa-handshake"></i> Collaborate</a>
+          </div>
+        </div>
+        <div class="hero-image">
+          <img src="Rael.jpg" alt="Rael Kenei profile" class="profile-pic">
+        </div>
+      </div>
+    </section>
+
+    <!-- featured videos (clickable) with like buttons -->
+    <section>
+      <h2 class="section-heading">Latest videos</h2>
+      <div class="video-grid">
+        <!-- Video 1: Bujubuju official (ID: Ws0dnJExlrg) -->
+        <div class="video-card" data-video-id="Ws0dnJExlrg" data-video-title="Bujubuju (official video)">
+          <div class="video-thumb">
+            <img src="Raell.avif" alt="Bujubuju video thumbnail">
+            <div class="play-overlay"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="video-info">
+            <h3 class="video-title">Bujubuju (official video)</h3>
+            <div class="video-meta"><span><i class="far fa-eye"></i> 4.8K views</span><span><i class="far fa-clock"></i> 2 weeks ago</span></div>
+            <p style="color: #555; font-size: 0.95rem;">Latest Kalenjin song - official HD video</p>
+            <div class="video-like">
+              <button class="like-btn" data-video-id="Ws0dnJExlrg"><i class="far fa-heart"></i></button>
+              <span class="like-count" data-video-id="Ws0dnJExlrg">482</span> likes
+            </div>
+          </div>
+        </div>
+        <!-- Video 2: Long-Distance Relationship (ID: gAM97RND25U) -->
+        <div class="video-card" data-video-id="gAM97RND25U" data-video-title="Long-Distance Relationship">
+          <div class="video-thumb">
+            <img src="Rael 1.webp" alt="Long-Distance Relationship video thumbnail">
+            <div class="play-overlay"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="video-info">
+            <h3 class="video-title">Long-Distance Relationship</h3>
+            <div class="video-meta"><span><i class="far fa-eye"></i> 372 views</span><span><i class="far fa-clock"></i> 3 months ago</span></div>
+            <p style="color: #555; font-size: 0.95rem;">Lyrics video - latest kalenjin song</p>
+            <div class="video-like">
+              <button class="like-btn" data-video-id="gAM97RND25U"><i class="far fa-heart"></i></button>
+              <span class="like-count" data-video-id="gAM97RND25U">37</span> likes
+            </div>
+          </div>
+        </div>
+        <!-- Video 3: RED FLAGS (ID: f75MvE0k0tY) -->
+        <div class="video-card" data-video-id="f75MvE0k0tY" data-video-title="RED FLAGS (Lyrics) 🚩">
+          <div class="video-thumb">
+            <img src="Rael 3.avif" alt="Red Flags lyrics video thumbnail">
+            <div class="play-overlay"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="video-info">
+            <h3 class="video-title">RED FLAGS (Lyrics) 🚩</h3>
+            <div class="video-meta"><span><i class="far fa-eye"></i> 433 views</span><span><i class="far fa-clock"></i> 4 months ago</span></div>
+            <p style="color: #555; font-size: 0.95rem;">Official lyrics video</p>
+            <div class="video-like">
+              <button class="like-btn" data-video-id="f75MvE0k0tY"><i class="far fa-heart"></i></button>
+              <span class="like-count" data-video-id="f75MvE0k0tY">43</span> likes
+            </div>
+          </div>
+        </div>
+        <!-- Video 4: MY BUJUBUJU LOVE (ID: Ws0dnJExlrg) -->
+        <div class="video-card" data-video-id="Ws0dnJExlrg" data-video-title="MY BUJUBUJU LOVE">
+          <div class="video-thumb">
+            <img src="Rael 2.avif" alt="My Bujubuju Love video thumbnail">
+            <div class="play-overlay"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="video-info">
+            <h3 class="video-title">MY BUJUBUJU LOVE</h3>
+            <div class="video-meta"><span><i class="far fa-eye"></i> 1.8K views</span><span><i class="far fa-clock"></i> 6 months ago</span></div>
+            <p style="color: #555; font-size: 0.95rem;">Kalenjin love song</p>
+            <div class="video-like">
+              <button class="like-btn" data-video-id="Ws0dnJExlrg"><i class="far fa-heart"></i></button>
+              <span class="like-count" data-video-id="Ws0dnJExlrg">182</span> likes
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align: center; margin: 20px 0 40px;">
+        <a href="https://www.youtube.com/@RkRarie" class="btn btn-outline" target="_blank">Browse all videos <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </section>
+
+    <!-- MUSIC PLAYER SECTION (NEW) -->
+    <section id="music-player">
+      <h2 class="section-heading"><i class="fas fa-music" style="color: var(--primary); margin-right: 10px;"></i>Music Player</h2>
+      <div class="music-grid">
+        <div class="music-card" data-video-id="Ws0dnJExlrg" data-video-title="Bujubuju (official video)">
+          <img src="Raell.avif" alt="Bujubuju" class="music-thumb">
+          <div class="music-title">Bujubuju</div>
+          <div class="music-artist">RK Rarie</div>
+          <button class="music-play play-music"><i class="fas fa-play"></i> Play</button>
+        </div>
+        <div class="music-card" data-video-id="gAM97RND25U" data-video-title="Long-Distance Relationship">
+          <img src="Rael 1.webp" alt="Long-Distance Relationship" class="music-thumb">
+          <div class="music-title">Long-Distance Relationship</div>
+          <div class="music-artist">RK Rarie</div>
+          <button class="music-play play-music"><i class="fas fa-play"></i> Play</button>
+        </div>
+        <div class="music-card" data-video-id="f75MvE0k0tY" data-video-title="RED FLAGS (Lyrics) 🚩">
+          <img src="Rael 3.avif" alt="Red Flags" class="music-thumb">
+          <div class="music-title">RED FLAGS</div>
+          <div class="music-artist">RK Rarie</div>
+          <button class="music-play play-music"><i class="fas fa-play"></i> Play</button>
+        </div>
+        <div class="music-card" data-video-id="Ws0dnJExlrg" data-video-title="MY BUJUBUJU LOVE">
+          <img src="Rael 2.avif" alt="My Bujubuju Love" class="music-thumb">
+          <div class="music-title">MY BUJUBUJU LOVE</div>
+          <div class="music-artist">RK Rarie</div>
+          <button class="music-play play-music"><i class="fas fa-play"></i> Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- about section -->
+    <section class="about-section">
+      <div class="about-flex">
+        <div class="about-text">
+          <h3>musician, artist, storyteller</h3>
+          <p>I started RK Rarie (OFFICIAL) to share my music and connect through authentic Kalenjin songs. From "Bujubuju" to "Red Flags," every track tells a piece of my journey.</p>
+          <p>When I'm not in the studio, I'm drawing inspiration from everyday life, relationships, and the world around me. I believe in music that speaks from the heart.</p>
+          <div class="about-stats-mini">
+            <div><strong>12 songs</strong><br><span style="color: gray;">and counting</span></div>
+            <div><strong>544 subs</strong><br><span style="color: gray;">growing family</span></div>
+            <div><strong>∞ vibes</strong><br><span style="color: gray;">always</span></div>
+          </div>
+          <div class="about-signature">– Rael Kenei (RK Rarie)</div>
+        </div>
+        <div class="about-image">
+          <img src="headphones.jfif" alt="Rael behind the scenes">
+        </div>
+      </div>
+    </section>
+
+    <!-- collaborators section -->
+    <section id="collaborators">
+      <h2 class="section-heading"><i class="fas fa-plus-circle" style="color: var(--primary); margin-right: 10px;"></i>Collaborators</h2>
+      <div class="collab-grid">
+        <div class="collab-card">
+          <img src="Kipchamba.jpg" alt="Kipchamba" class="collab-avatar">
+          <div class="collab-name">Kipchamba</div>
+          <div class="collab-channel">@kipchamba_music</div>
+          <a href="https://youtube.com/@kipchamba" class="collab-link" target="_blank"><i class="fab fa-youtube"></i> Visit channel</a>
+        </div>
+        <div class="collab-card">
+          <img src="Chepkoech.jpeg" alt="Chepkoech" class="collab-avatar">
+          <div class="collab-name">Chepkoech</div>
+          <div class="collab-channel">@chepkoech_official</div>
+          <a href="https://youtube.com/@chepkoech" class="collab-link" target="_blank"><i class="fab fa-youtube"></i> Visit channel</a>
+        </div>
+        <div class="collab-card">
+          <img src="kipruto.jpg" alt="Kipruto" class="collab-avatar">
+          <div class="collab-name">Kipruto</div>
+          <div class="collab-channel">@kipruto_ke</div>
+          <a href="https://youtube.com/@kipruto" class="collab-link" target="_blank"><i class="fab fa-youtube"></i> Visit channel</a>
+        </div>
+        <div class="collab-card">
+          <img src="jebet.jpg" alt="Jebet" class="collab-avatar">
+          <div class="collab-name">Jebet</div>
+          <div class="collab-channel">@jebet_sings</div>
+          <a href="https://youtube.com/@jebet" class="collab-link" target="_blank"><i class="fab fa-youtube"></i> Visit channel</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DYNAMIC EVENTS SECTION -->
+    <section id="events" style="margin-top: 60px;">
+      <div class="events-header">
+        <h2 class="section-heading" style="margin-bottom: 0;"><i class="fas fa-calendar-alt" style="color: var(--primary); margin-right: 10px;"></i>Upcoming Shows</h2>
+        <button id="showAddEventBtn" class="add-event-btn"><i class="fas fa-plus-circle"></i> Add Event</button>
+      </div>
+      <div id="eventFormContainer" class="event-form">
+        <h3 style="margin-bottom: 20px;">Add New Event</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date (e.g., 15 MAY 2026 · 7:00 PM)</label>
+            <input type="text" id="eventDate" placeholder="15 MAY 2026 · 7:00 PM">
+          </div>
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="eventTitle" placeholder="Eldoret Music Festival">
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="eventLocation" placeholder="Eldoret Sports Complex, Eldoret">
+          </div>
+          <button id="addEventBtn" class="submit-event"><i class="fas fa-save"></i> Save</button>
+        </div>
+        <p style="margin-top: 10px; color: var(--gray);"><i class="fas fa-info-circle"></i> All events are saved in your browser.</p>
+      </div>
+      <div id="eventsListContainer" class="events-list"></div>
+      <div class="announcement-section">
+        <div class="announcement-header">
+          <i class="fas fa-bullhorn" style="font-size: 2rem; color: #ffc107;"></i>
+          <h3>Announcements</h3>
+        </div>
+        <div id="announcementDisplay" class="announcement-content"></div>
+        <div class="announcement-edit">
+          <textarea id="announcementInput" rows="2" placeholder="Post a new announcement..."></textarea>
+          <button id="postAnnouncementBtn" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Post</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- social & contact -->
+    <section class="social-section">
+      <h2 class="section-heading" style="display: block; text-align: center;">#JoinTheVibe</h2>
+      <div class="social-links">
+        <a href="https://www.youtube.com/@RkRarie" class="social-icon" target="_blank"><i class="fab fa-youtube"></i></a>
+        <!-- Updated Instagram link -->
+        <a href="https://www.instagram.com/jeptoorael?igsh=N2xpM2d0YzE2cDl2" class="social-icon" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-x-twitter"></i></a>
+        <!-- Updated TikTok link -->
+        <a href="https://vm.tiktok.com/ZS9d4H3bQqC53-zewNe/" class="social-icon" target="_blank"><i class="fab fa-tiktok"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-discord"></i></a>
+      </div>
+      <!-- Official contact number (clickable) -->
+      <div class="contact-email">
+        <i class="fas fa-phone-alt"></i> <a href="tel:+254743304833" style="color: inherit; text-decoration: none;">+254 743 304833</a>
+      </div>
+      <p style="margin-top: 30px; color: var(--gray);">Call or WhatsApp for business / collabs / just say hi</p>
+    </section>
+
+    <!-- comment section (Firebase) -->
+    <section class="comment-section">
+      <div class="container">
+        <h2 class="section-heading">Join the conversation</h2>
+        <div class="comment-grid">
+          <div class="comment-form-card">
+            <h3><i class="fas fa-pencil-alt" style="margin-right: 8px; color: var(--primary);"></i>Leave a comment</h3>
+            <form id="commentForm">
+              <div class="form-group">
+                <label for="commentName">Your name</label>
+                <input type="text" id="commentName" placeholder="e.g., Rael fan" required>
+              </div>
+              <div class="form-group">
+                <label for="commentMessage">Message</label>
+                <textarea id="commentMessage" rows="3" placeholder="Loved your latest video..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Post comment <i class="fas fa-paper-plane"></i></button>
+            </form>
+            <p class="storage-note"><i class="fas fa-cloud-upload-alt"></i> Comments are now saved in the cloud!</p>
+          </div>
+          <div class="comment-list-card">
+            <h3><i class="fas fa-comments" style="margin-right: 8px; color: var(--primary);"></i>What viewers say</h3>
+            <div id="commentList" class="comment-list">
+              <div class="comment-placeholder">Loading comments...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Video Modal -->
+  <div id="videoModal" class="video-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalVideoTitle">Video Title</h3>
+        <button class="close-modal" id="closeModalBtn">&times;</button>
+      </div>
+      <div class="video-container">
+        <iframe id="videoIframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- footer -->
+  <footer>
+    <div class="container footer-content">
+      <div>© 2026 Rael Kenei · All rights reserved</div>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Media kit</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- scripts -->
+  <script>
+    // ==================== FIREBASE CONFIG (REPLACE WITH YOUR OWN) ====================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ==================== UTILITIES ====================
+    function escapeHTML(str) {
+      return str.replace(/[&<>"]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        return m;
+      });
+    }
+
+    function formatDate(timestamp) {
+      if (!timestamp) return 'Just now';
+      const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+      return date.toLocaleDateString('en-US', { 
+        day: 'numeric', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    // ==================== VIDEO PLAYER MODAL ====================
+    const modal = document.getElementById('videoModal');
+    const modalTitle = document.getElementById('modalVideoTitle');
+    const videoIframe = document.getElementById('videoIframe');
+    const closeBtn = document.getElementById('closeModalBtn');
+
+    function openVideoModal(videoId, title) {
+      if (videoId) {
+        videoIframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+        modalTitle.textContent = title;
+        modal.classList.add('active');
+      } else {
+        alert('Video ID not set.');
+      }
+    }
+
+    // Video cards click
+    document.querySelectorAll('.video-card').forEach(card => {
+      card.addEventListener('click', function(e) {
+        // Prevent opening modal if like button clicked
+        if (e.target.closest('.like-btn')) return;
+        const videoId = this.dataset.videoId;
+        const title = this.dataset.videoTitle;
+        openVideoModal(videoId, title);
+      });
+    });
+
+    // Music player play buttons
+    document.querySelectorAll('.play-music').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const card = this.closest('.music-card');
+        const videoId = card.dataset.videoId;
+        const title = card.dataset.videoTitle;
+        openVideoModal(videoId, title);
+      });
+    });
+
+    function closeModal() {
+      modal.classList.remove('active');
+      videoIframe.src = '';
+    }
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeModal();
+    });
+
+    // ==================== LIKE BUTTON FUNCTIONALITY ====================
+    // Initialize like counts and user likes from localStorage
+    let likeCounts = JSON.parse(localStorage.getItem('likeCounts')) || {
+      "Ws0dnJExlrg": 482,
+      "gAM97RND25U": 37,
+      "f75MvE0k0tY": 43
+      // Note: video 4 uses same ID as first, so counts will be shared
+    };
+    let userLikes = JSON.parse(localStorage.getItem('userLikes')) || {};
+
+    function updateLikeDisplay(videoId) {
+      const countSpans = document.querySelectorAll(`.like-count[data-video-id="${videoId}"]`);
+      countSpans.forEach(span => {
+        span.textContent = likeCounts[videoId] || 0;
+      });
+      const likeButtons = document.querySelectorAll(`.like-btn[data-video-id="${videoId}"]`);
+      likeButtons.forEach(btn => {
+        const icon = btn.querySelector('i');
+        if (userLikes[videoId]) {
+          icon.classList.remove('far');
+          icon.classList.add('fas');
+          btn.classList.add('liked');
+        } else {
+          icon.classList.remove('fas');
+          icon.classList.add('far');
+          btn.classList.remove('liked');
+        }
+      });
+    }
+
+    // Initialize all displays
+    for (let id in likeCounts) {
+      updateLikeDisplay(id);
+    }
+
+    // Like button click handler
+    document.querySelectorAll('.like-btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation(); // Prevent video card click
+        const videoId = this.dataset.videoId;
+        // Toggle like status
+        if (userLikes[videoId]) {
+          // Unlike: decrement count
+          userLikes[videoId] = false;
+          likeCounts[videoId] = (likeCounts[videoId] || 0) - 1;
+        } else {
+          // Like: increment count
+          userLikes[videoId] = true;
+          likeCounts[videoId] = (likeCounts[videoId] || 0) + 1;
+        }
+        // Save to localStorage
+        localStorage.setItem('likeCounts', JSON.stringify(likeCounts));
+        localStorage.setItem('userLikes', JSON.stringify(userLikes));
+        // Update display for this videoId (affects all cards with same ID)
+        updateLikeDisplay(videoId);
+      });
+    });
+
+    // ==================== SUBSCRIBE BUTTON (localStorage simulation) ====================
+    const subscribeBtn = document.getElementById('subscribeBtn');
+    const channelUrl = subscribeBtn.getAttribute('href');
+
+    function updateSubscribeButton(isSubscribed) {
+      const iconHtml = '<i class="fab fa-youtube" style="margin-right: 8px;"></i>';
+      if (isSubscribed) {
+        subscribeBtn.innerHTML = iconHtml + 'Subscribed';
+        subscribeBtn.classList.remove('btn-primary');
+        subscribeBtn.classList.add('btn-subscribed');
+      } else {
+        subscribeBtn.innerHTML = iconHtml + 'Subscribe';
+        subscribeBtn.classList.remove('btn-subscribed');
+        subscribeBtn.classList.add('btn-primary');
+      }
+    }
+
+    let subscribed = localStorage.getItem('youtubeSubscribed') === 'true';
+    updateSubscribeButton(subscribed);
+
+    subscribeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      subscribed = !subscribed;
+      localStorage.setItem('youtubeSubscribed', subscribed);
+      updateSubscribeButton(subscribed);
+      window.open(channelUrl, '_blank');
+    });
+
+    // ==================== COMMENT SYSTEM (FIREBASE) ====================
+    const commentListEl = document.getElementById('commentList');
+    const commentForm = document.getElementById('commentForm');
+
+    function loadComments() {
+      db.collection('comments').orderBy('date', 'desc').onSnapshot((snapshot) => {
+        if (snapshot.empty) {
+          commentListEl.innerHTML = '<div class="comment-placeholder">Be the first to comment! 💬</div>';
+          return;
+        }
+        let html = '';
+        snapshot.forEach(doc => {
+          const c = doc.data();
+          html += `
+            <div class="comment-item">
+              <div class="comment-header">
+                <span class="comment-name"><i class="fas fa-user-circle" style="margin-right: 5px; color: var(--primary);"></i>${escapeHTML(c.name)}</span>
+                <span class="comment-date">${formatDate(c.date)}</span>
+              </div>
+              <div class="comment-text">${escapeHTML(c.text)}</div>
+            </div>
+          `;
+        });
+        commentListEl.innerHTML = html;
+      }, (error) => {
+        console.error("Error loading comments:", error);
+        commentListEl.innerHTML = '<div class="comment-placeholder">Error loading comments.</div>';
+      });
+    }
+
+    if (commentForm) {
+      commentForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const nameInput = document.getElementById('commentName');
+        const messageInput = document.getElementById('commentMessage');
+        const name = nameInput.value.trim();
+        const text = messageInput.value.trim();
+        if (!name || !text) {
+          alert('Please fill in both name and message.');
+          return;
+        }
+        db.collection('comments').add({
+          name: name,
+          text: text,
+          date: firebase.firestore.FieldValue.serverTimestamp()
+        })
+        .then(() => {
+          nameInput.value = '';
+          messageInput.value = '';
+        })
+        .catch((error) => {
+          console.error("Error adding comment: ", error);
+          alert('Failed to post comment.');
+        });
+      });
+    }
+    loadComments();
+
+    // ==================== EVENTS MANAGER (localStorage) ====================
+    const EVENTS_STORAGE_KEY = 'rkEvents';
+    const ANNOUNCEMENT_STORAGE_KEY = 'rkAnnouncement';
+
+    function loadEvents() {
+      const stored = localStorage.getItem(EVENTS_STORAGE_KEY);
+      return stored ? JSON.parse(stored) : [];
+    }
+    function saveEvents(events) {
+      localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(events));
+    }
+    function renderEvents() {
+      const events = loadEvents();
+      const container = document.getElementById('eventsListContainer');
+      if (!container) return;
+      if (events.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 30px;">No events scheduled. Click "Add Event" to create one!</p>';
+        return;
+      }
+      let html = '';
+      events.forEach((event, index) => {
+        html += `
+          <div class="event-item" data-index="${index}">
+            <div class="event-date">${escapeHTML(event.date)}</div>
+            <div class="event-details">
+              <h4>${escapeHTML(event.title)}</h4>
+              <p>${escapeHTML(event.location)}</p>
+            </div>
+            <div class="event-actions">
+              <button class="delete-event" data-index="${index}" title="Delete event"><i class="fas fa-trash-alt"></i></button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      document.querySelectorAll('.delete-event').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const index = this.getAttribute('data-index');
+          deleteEvent(parseInt(index));
+        });
+      });
+    }
+    function deleteEvent(index) {
+      const events = loadEvents();
+      events.splice(index, 1);
+      saveEvents(events);
+      renderEvents();
+    }
+    function addEvent(date, title, location) {
+      if (!date || !title || !location) {
+        alert('Please fill in all fields.');
+        return false;
+      }
+      const events = loadEvents();
+      events.push({ date, title, location });
+      saveEvents(events);
+      renderEvents();
+      return true;
+    }
+    function toggleEventForm(show) {
+      const form = document.getElementById('eventFormContainer');
+      if (form) form.classList.toggle('visible', show);
+    }
+
+    // Announcements
+    function loadAnnouncement() {
+      return localStorage.getItem(ANNOUNCEMENT_STORAGE_KEY) || '';
+    }
+    function saveAnnouncement(text) {
+      localStorage.setItem(ANNOUNCEMENT_STORAGE_KEY, text);
+    }
+    function renderAnnouncement() {
+      const display = document.getElementById('announcementDisplay');
+      const text = loadAnnouncement();
+      if (text) {
+        display.innerHTML = `<i class="fas fa-quote-left" style="color: #ffc107; margin-right: 8px;"></i>${escapeHTML(text)}`;
+      } else {
+        display.innerHTML = '<span style="color: #aaa;">No announcements yet. Post one above!</span>';
+      }
+    }
+
+    // Initialization
+    document.addEventListener('DOMContentLoaded', function() {
+      // Update footer year
+      const yearSpan = document.querySelector('.footer-content div:first-child');
+      if (yearSpan) {
+        const currentYear = new Date().getFullYear();
+        yearSpan.innerHTML = `© ${currentYear} Rael Kenei · All rights reserved`;
+      }
+
+      renderEvents();
+      renderAnnouncement();
+
+      const showAddBtn = document.getElementById('showAddEventBtn');
+      const addEventBtn = document.getElementById('addEventBtn');
+      const postAnnouncementBtn = document.getElementById('postAnnouncementBtn');
+      const announcementInput = document.getElementById('announcementInput');
+
+      if (showAddBtn) {
+        showAddBtn.addEventListener('click', () => toggleEventForm(true));
+      }
+      if (addEventBtn) {
+        addEventBtn.addEventListener('click', () => {
+          const date = document.getElementById('eventDate').value.trim();
+          const title = document.getElementById('eventTitle').value.trim();
+          const location = document.getElementById('eventLocation').value.trim();
+          if (addEvent(date, title, location)) {
+            document.getElementById('eventDate').value = '';
+            document.getElementById('eventTitle').value = '';
+            document.getElementById('eventLocation').value = '';
+            toggleEventForm(false);
+          }
+        });
+      }
+      if (postAnnouncementBtn) {
+        postAnnouncementBtn.addEventListener('click', () => {
+          const text = announcementInput.value.trim();
+          if (text) {
+            saveAnnouncement(text);
+            renderAnnouncement();
+            announcementInput.value = '';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
